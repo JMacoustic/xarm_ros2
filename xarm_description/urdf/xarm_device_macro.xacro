@@ -9,6 +9,8 @@
     add_gripper:=false
     add_vacuum_gripper:=false
     add_bio_gripper:=false
+    add_ft_sensor:=false
+    add_gemini335:=false
     dof:=7
     robot_type:='xarm'
     ros2_control_plugin:='uf_robot_hardware/UFRobotSystemHardware'
@@ -236,17 +238,36 @@
       <parent link="${prefix}link${dof}" />
       <child link="${prefix}link_eef" />
     </joint>
-    
+
+    <xacro:if value="${add_ft_sensor}">
+      <xacro:include filename="$(find xarm_description)/urdf/ft_sensor/ft_sensor.urdf.xacro" />
+      <xacro:ft_sensor_urdf prefix="${prefix}" attach_to="${prefix}link_eef" />
+    </xacro:if>
+
+    <xacro:if value="${add_gemini335}">
+      <xacro:include filename="$(find xarm_description)/urdf/gemini335/gemini335.urdf.xacro" />
+      <xacro:gemini335_urdf prefix="${prefix}" attach_to="${prefix}ft_sensor_link" />
+    </xacro:if>
+
+    <xacro:if value="${add_ft_sensor}">
+      <xacro:property name="gripper_attach_to" value="${prefix}ft_sensor_link" />
+      <xacro:property name="gripper_attach_xyz" value="0 0 0.064" />
+    </xacro:if>
+    <xacro:unless value="${add_ft_sensor}">
+      <xacro:property name="gripper_attach_to" value="${prefix}link_eef" />
+      <xacro:property name="gripper_attach_xyz" value="0 0 0" />
+    </xacro:unless>
+
     <xacro:if value="${add_gripper}">
       <xacro:if value="${robot_type == 'lite'}">
         <!-- Load Lite Gripper Model URDF -->
         <xacro:include filename="$(find xarm_description)/urdf/gripper/lite_gripper.urdf.xacro" />
-        <xacro:uflite_gripper_urdf prefix="${prefix}" attach_to="${prefix}link_eef" />
+        <xacro:uflite_gripper_urdf prefix="${prefix}" attach_to="${gripper_attach_to}" />
       </xacro:if>
       <xacro:unless value="${robot_type == 'lite'}">
         <!-- Load XArm Gripper Model URDF -->
         <xacro:include filename="$(find xarm_description)/urdf/gripper/xarm_gripper_macro.xacro" />
-        <xacro:xarm_gripper_macro prefix="${prefix}" attach_to="${prefix}link_eef" 
+        <xacro:xarm_gripper_macro prefix="${prefix}" attach_to="${gripper_attach_to}" attach_xyz="${gripper_attach_xyz}"
           ros2_control_plugin="${ros2_control_plugin}" dof="${dof}" hard_interface="${hard_interface}" />
       </xacro:unless>
     </xacro:if>
@@ -255,7 +276,7 @@
       <xacro:unless value="${robot_type == 'lite'}">
         <!-- Load BIO Gripper Model URDF -->
         <xacro:include filename="$(find xarm_description)/urdf/gripper/bio_gripper_macro.xacro" />
-        <xacro:bio_gripper_macro prefix="${prefix}" attach_to="${prefix}link_eef" 
+        <xacro:bio_gripper_macro prefix="${prefix}" attach_to="${gripper_attach_to}" attach_xyz="${gripper_attach_xyz}"
           ros2_control_plugin="${ros2_control_plugin}" dof="${dof}" hard_interface="${hard_interface}" />
       </xacro:unless>
     </xacro:if>

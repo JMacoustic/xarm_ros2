@@ -193,6 +193,14 @@
       <child link="${prefix}link_tcp" />
     </joint>
 
+    <link name="${prefix}link_grasp" />
+
+    <joint name="${prefix}joint_grasp" type="fixed">
+      <origin xyz="0 0 -0.02" rpy="0 0 0" />
+      <parent link="${prefix}link_tcp" />
+      <child link="${prefix}link_grasp" />
+    </joint>
+
   </xacro:macro>
 
 </robot>

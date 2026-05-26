@@ -1,0 +1,66 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro" name="gemini335">
+
+  <xacro:macro name="gemini335_urdf" params="prefix:='' attach_to:=''">
+
+    <joint name="${prefix}bracket_fix" type="fixed">
+      <parent link="${attach_to}"/>
+      <child link="${prefix}bracket"/>
+      <origin xyz="0 0 0.0556" rpy="0 0 1.5708"/>
+    </joint>
+
+    <!-- mass: 25.788g, CoM at (0, -34.943, 3.0)mm from bracket origin -->
+    <link name="${prefix}bracket">
+      <inertial>
+        <origin xyz="0.0 -0.034943 0.003" rpy="0 0 0"/>
+        <mass value="0.025788"/>
+        <inertia ixx="2.2099e-05" ixy="0.0" ixz="0.0"
+                 iyy="1.5139e-05" iyz="0.0" izz="3.7083e-05"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="${mesh_path}/gemini335/visual/bracket.stl" scale="0.001 0.001 0.001"/>
+        </geometry>
+        <material name="${prefix}Silver"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="${mesh_path}/gemini335/collision/bracket_collision.stl" scale="0.001 0.001 0.001"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}gemini335_fix" type="fixed">
+      <parent link="${prefix}bracket"/>
+      <child link="${prefix}gemini335"/>
+      <origin xyz="0 -0.055 0.006" rpy="0 0 0"/>
+    </joint>
+
+    <!-- mass: 161.708g, CoM at (0.002, 0.001, 14.496)mm from gemini origin -->
+    <link name="${prefix}gemini335">
+      <inertial>
+        <origin xyz="0.000002 0.000001 0.014496" rpy="0 0 0"/>
+        <mass value="0.161708"/>
+        <inertia ixx="1.9182e-05" ixy="0.0" ixz="0.0"
+                 iyy="1.0700e-04" iyz="0.0" izz="1.0240e-04"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="${mesh_path}/gemini335/visual/gemini.stl" scale="0.001 0.001 0.001"/>
+        </geometry>
+        <material name="${prefix}Silver"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="${mesh_path}/gemini335/collision/gemini_collsion.stl" scale="0.001 0.001 0.001"/>
+        </geometry>
+      </collision>
+    </link>
+
+  </xacro:macro>
+
+</robot>

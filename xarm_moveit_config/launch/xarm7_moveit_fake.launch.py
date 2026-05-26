@@ -24,7 +24,7 @@ def generate_launch_description():
             'dof': '7',
             'robot_type': 'xarm',
             'hw_ns': hw_ns,
-            'no_gui_ctrl': 'false',
+            'no_gui_ctrl': 'true',
         }.items(),
     )
     

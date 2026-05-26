@@ -9,8 +9,8 @@
   <!-- JOINTS: When a joint is specified, the child link of that joint (which will always exist) is automatically included -->
   <!-- CHAINS: When a chain is specified, all the links along the chain (including endpoints) are included in the group. Additionally, all the joints that are parents to included links are also included. This means that joints along the chain and the parent joint of the base link are included in the group -->
   <!-- SUBGROUPS: Groups can also be formed by referencing to already defined group names -->
-  <xacro:macro name="xarm7_macro_srdf" params="prefix='' 
-    add_gripper='false' add_vacuum_gripper='false' add_bio_gripper='false' add_other_geometry='false' ">
+  <xacro:macro name="xarm7_macro_srdf" params="prefix=''
+    add_gripper='false' add_vacuum_gripper='false' add_bio_gripper='false' add_other_geometry='false' add_ft_sensor='false' add_gemini335='false' ">
     <group name="${prefix}xarm7">
       <joint name="${prefix}world_joint" />
       <joint name="${prefix}joint1" />
@@ -21,6 +21,9 @@
       <joint name="${prefix}joint6" />
       <joint name="${prefix}joint7" />
       <joint name="${prefix}joint_eef" />
+      <xacro:if value="${add_ft_sensor}">
+        <joint name="${prefix}ft_sensor_fix" />
+      </xacro:if>
       <!-- To count in gripper TCP offset, if no need, please uncomment following 2 lines -->
       <xacro:if value="${add_gripper}">
         <joint name="${prefix}gripper_fix" />
@@ -49,6 +52,15 @@
       <joint name="${prefix}joint6" value="0" />
       <joint name="${prefix}joint7" value="0" />
     </group_state>
+    <group_state name="ready" group="${prefix}xarm7">
+      <joint name="${prefix}joint1" value="0" />
+      <joint name="${prefix}joint2" value="${-pi/4}" />
+      <joint name="${prefix}joint3" value="0" />
+      <joint name="${prefix}joint4" value="${pi/4}" />
+      <joint name="${prefix}joint5" value="0" />
+      <joint name="${prefix}joint6" value="${pi/2}" />
+      <joint name="${prefix}joint7" value="0" />
+    </group_state>
     <group_state name="hold-up" group="${prefix}xarm7">
       <joint name="${prefix}joint1" value="0" />
       <joint name="${prefix}joint2" value="0" />
@@ -70,6 +82,7 @@
         <link name="${prefix}right_outer_knuckle" />
         <link name="${prefix}right_finger" />
         <link name="${prefix}link_tcp" />
+        <link name="${prefix}link_grasp" />
         <joint name="${prefix}drive_joint" />
       </group>
       <group_state name="open" group="${prefix}xarm_gripper">
@@ -77,6 +90,12 @@
       </group_state>
       <group_state name="close" group="${prefix}xarm_gripper">
         <joint name="${prefix}drive_joint" value="0.85" />
+      </group_state>
+      <group_state name="grab" group="${prefix}xarm_gripper">
+        <joint name="${prefix}drive_joint" value="0.5" />
+      </group_state>
+      <group_state name="grasp_bottle" group="${prefix}xarm_gripper">
+        <joint name="${prefix}drive_joint" value="0.05" />
       </group_state>
       <!-- END EFFECTOR, Purpose, Represent information about an end effector. -->
       <end_effector name="${prefix}xarm_gripper" parent_link="${prefix}link_tcp" group="${prefix}xarm_gripper" />
@@ -206,6 +225,51 @@
       <disable_collisions link1="${prefix}link6" link2="${prefix}other_geometry_link" reason="Never" />
       <disable_collisions link1="${prefix}link7" link2="${prefix}other_geometry_link" reason="Adjacent" />
       <disable_collisions link1="${prefix}link_eef" link2="${prefix}other_geometry_link" reason="Adjacent" />
+    </xacro:if>
+
+    <!-- ft_sensor -->
+    <xacro:if value="${add_ft_sensor}">
+      <disable_collisions link1="${prefix}ft_sensor_link" link2="${prefix}link7" reason="Never" />
+      <disable_collisions link1="${prefix}ft_sensor_link" link2="${prefix}link_eef" reason="Adjacent" />
+      <disable_collisions link1="${prefix}ft_sensor_link" link2="${prefix}link6" reason="Never" />
+      <xacro:if value="${add_gripper}">
+        <disable_collisions link1="${prefix}ft_sensor_link" link2="${prefix}xarm_gripper_base_link" reason="Adjacent" />
+        <disable_collisions link1="${prefix}ft_sensor_link" link2="${prefix}left_outer_knuckle" reason="Never" />
+        <disable_collisions link1="${prefix}ft_sensor_link" link2="${prefix}left_inner_knuckle" reason="Never" />
+        <disable_collisions link1="${prefix}ft_sensor_link" link2="${prefix}right_outer_knuckle" reason="Never" />
+        <disable_collisions link1="${prefix}ft_sensor_link" link2="${prefix}right_inner_knuckle" reason="Never" />
+      </xacro:if>
+      <xacro:if value="${not add_gripper and add_bio_gripper}">
+        <disable_collisions link1="${prefix}ft_sensor_link" link2="${prefix}bio_gripper_base_link" reason="Adjacent" />
+        <disable_collisions link1="${prefix}ft_sensor_link" link2="${prefix}bio_gripper_left_finger" reason="Never" />
+        <disable_collisions link1="${prefix}ft_sensor_link" link2="${prefix}bio_gripper_right_finger" reason="Never" />
+      </xacro:if>
+    </xacro:if>
+
+    <!-- gemini335 -->
+    <xacro:if value="${add_gemini335}">
+      <disable_collisions link1="${prefix}bracket" link2="${prefix}ft_sensor_link" reason="Adjacent" />
+      <disable_collisions link1="${prefix}bracket" link2="${prefix}link_eef" reason="Never" />
+      <disable_collisions link1="${prefix}bracket" link2="${prefix}link7" reason="Never" />
+      <disable_collisions link1="${prefix}bracket" link2="${prefix}link6" reason="Never" />
+      <disable_collisions link1="${prefix}gemini335" link2="${prefix}bracket" reason="Adjacent" />
+      <disable_collisions link1="${prefix}gemini335" link2="${prefix}ft_sensor_link" reason="Never" />
+      <disable_collisions link1="${prefix}gemini335" link2="${prefix}link7" reason="Never" />
+      <disable_collisions link1="${prefix}gemini335" link2="${prefix}link6" reason="Never" />
+      <xacro:if value="${add_gripper}">
+        <disable_collisions link1="${prefix}bracket" link2="${prefix}xarm_gripper_base_link" reason="Never" />
+        <disable_collisions link1="${prefix}gemini335" link2="${prefix}xarm_gripper_base_link" reason="Never" />
+        <disable_collisions link1="${prefix}gemini335" link2="${prefix}left_outer_knuckle" reason="Never" />
+        <disable_collisions link1="${prefix}gemini335" link2="${prefix}left_inner_knuckle" reason="Never" />
+        <disable_collisions link1="${prefix}gemini335" link2="${prefix}right_outer_knuckle" reason="Never" />
+        <disable_collisions link1="${prefix}gemini335" link2="${prefix}right_inner_knuckle" reason="Never" />
+      </xacro:if>
+      <xacro:if value="${not add_gripper and add_bio_gripper}">
+        <disable_collisions link1="${prefix}bracket" link2="${prefix}bio_gripper_base_link" reason="Never" />
+        <disable_collisions link1="${prefix}gemini335" link2="${prefix}bio_gripper_base_link" reason="Never" />
+        <disable_collisions link1="${prefix}gemini335" link2="${prefix}bio_gripper_left_finger" reason="Never" />
+        <disable_collisions link1="${prefix}gemini335" link2="${prefix}bio_gripper_right_finger" reason="Never" />
+      </xacro:if>
     </xacro:if>
 
     <disable_collisions link1="${prefix}link1" link2="${prefix}link2" reason="Adjacent" />

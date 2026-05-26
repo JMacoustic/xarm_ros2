@@ -9,6 +9,7 @@ xarm7:
     - RRT
     - RRTConnect
     - RRTstar
+    - RRTstar_Clearance
     - TRRT
     - PRM
     - PRMstar
